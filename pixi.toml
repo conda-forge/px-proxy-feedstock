@@ -47,6 +47,15 @@ description = "Debug px-proxy-feedstock with variant linux_64_ directly (without
 [feature.build.tasks."inspect-linux_64_"]
 cmd = "inspect_artifacts --recipe-dir recipe -m .ci_support/linux_64_.yaml"
 description = "List contents of px-proxy-feedstock packages built for variant linux_64_"
+[feature.build.tasks."build-win_64_"]
+cmd = "rattler-build build --recipe recipe -m .ci_support/win_64_.yaml "
+description = "Build px-proxy-feedstock with variant win_64_ directly (without setup scripts)"
+[feature.build.tasks."debug-win_64_"]
+cmd = "rattler-build debug setup --recipe recipe -m .ci_support/win_64_.yaml "
+description = "Debug px-proxy-feedstock with variant win_64_ directly (without setup scripts)"
+[feature.build.tasks."inspect-win_64_"]
+cmd = "inspect_artifacts --recipe-dir recipe -m .ci_support/win_64_.yaml"
+description = "List contents of px-proxy-feedstock packages built for variant win_64_"
 
 [environments]
 build = ["build"]
