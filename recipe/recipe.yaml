@@ -13,22 +13,11 @@ source:
 
 build:
   number: 0
-  noarch: python
   script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
-  python:
-    entry_points:
-      - px = px.main:main
-  files:
-    include:
-      - "**"
-    exclude:
-      # Conda's noarch entry points cannot generate a GUI launcher. Use pythonw -m px on Windows.
-      - bin/pxw
-      - Scripts/pxw.exe
 
 requirements:
   host:
-    - python ${{ python_min }}.*
+    - python
     - pip
     - setuptools
     - wheel
@@ -40,30 +29,25 @@ requirements:
     - psutil
     - pymcurl >=8.23.0.4
     - pyspnego
-    - python >=${{ python_min }}
+    - python
     - python-dotenv
     - quickjs-ng >=0.17.0.2
     - if: win
-      then:
-        - __win
-        - winloop >=0.6.0
-      else:
-        - __unix
-        - uvloop >=0.21.0
+      then: winloop >=0.6.0
+      else: uvloop >=0.21.0
 
 tests:
   - python:
       imports:
         - px
       pip_check: true
-      python_version:
-        - ${{ python_min }}.*
-        - "*"
-  - requirements:
-      run:
-        - python ${{ python_min }}.*
-    script:
+  - script:
       - px -h
+  - if: win
+    then:
+      package_contents:
+        files:
+          - Scripts/pxw.exe
 
 about:
   homepage: https://github.com/genotrance/px
