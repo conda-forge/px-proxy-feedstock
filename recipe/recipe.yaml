@@ -77,7 +77,8 @@ tests:
 about:
   homepage: https://github.com/genotrance/px
   repository: https://github.com/genotrance/px
-  license: ${{ "MIT AND Python-2.0 AND BSD-3-Clause" if win else "MIT" }}
+  # Python-2.0 and BSD-3-Clause apply to the bundled Windows launcher only.
+  license: MIT AND Python-2.0 AND BSD-3-Clause
   license_file:
     - LICENSE.txt
     - if: win
