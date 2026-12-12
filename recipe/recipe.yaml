@@ -1,61 +1,90 @@
 schema_version: 1
 
 context:
-  version: "0.9.2"
+  version: "0.13.2"
 
 package:
   name: px-proxy
   version: ${{ version }}
 
 source:
-  url: https://github.com/genotrance/px/archive/refs/tags/v${{ version }}.tar.gz
-  sha256: f896412a560a10b4cc95776cb43d853641920fff4ba1886c83844fcffd0f63d9
-  patches:
-    - libcurl-win-dll-path.patch
+  - url: https://github.com/genotrance/px/archive/refs/tags/v${{ version }}.tar.gz
+    sha256: 96ecc8926d81a66678c4e4f410583e7dcd2695d3a1b27411dfad9bef8cf4a12b
+  - if: win
+    then:
+      - url: https://raw.githubusercontent.com/python/cpython/3.7/LICENSE
+        sha256: 96e4f59524cde5af4a2ea837ef5e52b65e51f1f999825fd8a9ec3b444cb82aea
+        file_name: cpython-launcher-LICENSE
+      - url: https://raw.githubusercontent.com/conda/conda-launchers/24.7.1-5/src/LICENSE
+        sha256: 6df75cebd33d62bc1e0e62ee6431c272aad9c07648853eed3c460ebf1a0c0488
+        file_name: conda-launchers-LICENSE
 
 build:
-  number: 2
-  noarch: python
-  script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  number: 0
+  script:
+    - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+    - if: win
+      then:
+        # Pip embeds the build prefix in its Windows launchers.
+        - copy /Y "%BUILD_PREFIX%\share\conda-launchers\gui-64.exe" "%PREFIX%\Scripts\pxw.exe" || exit /b 1
+        - copy /Y "%RECIPE_DIR%\pxw-script.pyw" "%PREFIX%\Scripts\pxw-script.pyw"
   python:
     entry_points:
       - px = px.main:main
 
 requirements:
+  build:
+    - if: win
+      then: conda-launchers ==24.7.1
   host:
-    - python ${{ python_min }}.*
+    - python
     - pip
     - setuptools
     - wheel
   run:
+    - h11
     - keyring
-    - libcurl
+    - keyrings.alt
     - netaddr
     - psutil
+    - pymcurl >=8.23.0.4
     - pyspnego
-    - python >=${{ python_min }}
+    - python
     - python-dotenv
-    - python-quickjs
+    - quickjs-ng >=0.17.0.2
+    - if: win
+      then: winloop >=0.6.0
+      else: uvloop >=0.21.0
 
 tests:
   - python:
       imports:
         - px
       pip_check: true
-      python_version:
-        - ${{ python_min }}.*
-        - "*"
-  - requirements:
-      run:
-        - python ${{ python_min }}.*
-    script:
+  - script:
       - px -h
+  - if: win
+    then:
+      package_contents:
+        files:
+          - Scripts/pxw.exe
+          - Scripts/pxw-script.pyw
+  - if: win
+    then:
+      script:
+        - python -c "import subprocess, sys; from pathlib import Path; subprocess.run([Path(sys.prefix) / 'Scripts' / 'pxw.exe', '-h'], check=True, timeout=30)"
 
 about:
   homepage: https://github.com/genotrance/px
   repository: https://github.com/genotrance/px
-  license: MIT
-  license_file: LICENSE.txt
+  # Python-2.0 and BSD-3-Clause apply to the bundled Windows launcher only.
+  license: MIT AND Python-2.0 AND BSD-3-Clause
+  license_file:
+    - LICENSE.txt
+    - if: win
+      then:
+        - cpython-launcher-LICENSE
+        - conda-launchers-LICENSE
   summary: An HTTP proxy server to automatically authenticate through an NTLM proxy
   description: |
     Px is a HTTP(s) proxy server that allows applications to authenticate through
@@ -69,3 +98,4 @@ extra:
     - fcollonval
     - genotrance
     - m-rossi
+    - dhirschfeld
